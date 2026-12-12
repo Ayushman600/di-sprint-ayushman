@@ -1,0 +1,763 @@
+{
+  "name": "Sri Lakshmi Fabricators - Order to Cash",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4",
+          "mode": "list",
+          "cachedResultName": "Sri_Lakshmi_Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit#gid=0"
+        },
+        "event": "rowUpdate",
+        "options": {}
+      },
+      "id": "4dbb6afd-7421-47c8-99ac-b286ec1bae6b",
+      "name": "Watch Order Status Updates",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        496
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "kY9KTRCiyKVklfhp",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Dispatched",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "32a6befc-cd81-4ea7-8994-3dc66da8f9dd",
+      "name": "If Dispatched",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        240,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $input.first().json;\nreturn [{\n  json: {\n    Invoice_ID: 'INV-' + order.Order_ID,\n    Order_ID: order.Order_ID,\n    Customer_Name: order.Customer_Name,\n    Item: order.Item,\n    Quantity: order.Quantity,\n    Invoice_Amount_INR: order.Total_Quote_INR,\n    Invoice_Status: 'Generated & Sent',\n    Payment_Reminder: 'Auto-reminder scheduled (Due in 24 hrs)'\n  }\n}];"
+      },
+      "id": "0c2fb1f8-335a-45ba-8ff4-8df3cce03c6b",
+      "name": "Prepare Invoice & Reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4",
+          "mode": "list",
+          "cachedResultName": "Sri_Lakshmi_Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1504483662,
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit#gid=1504483662"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice_ID",
+              "displayName": "Invoice_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order_ID",
+              "displayName": "Order_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice_Amount_INR",
+              "displayName": "Invoice_Amount_INR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice_Status",
+              "displayName": "Invoice_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment_Reminder",
+              "displayName": "Payment_Reminder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8870e979-e1ea-44df-b299-fb5f708d91f3",
+      "name": "Create Invoice & Log Reminder",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        496
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VsdP5LKzoi6yn3uH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Order Intake Form",
+        "formDescription": "Paste your WhatsApp or phone order message below for an instant quote and confirmation.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Order Message",
+              "fieldType": "textarea",
+              "placeholder": "e.g., Ramesh sir, 20 MS brackets 4 inch, need by Friday. Venkatesh Traders",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "0f5bfb9b-e7cb-4648-bfab-30327d3f8514",
+      "name": "Order Intake Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        80,
+        128
+      ],
+      "webhookId": "f68ab6bc-219e-4a00-a9f9-5eedcd7140d9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer GROQ_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-20b', temperature: 0, messages: [ { role: 'system', content: 'Extract B2B sheet-metal orders for Sri Lakshmi Fabricators. Reply ONLY with raw JSON (no markdown) having keys: customer_name, item, quantity, delivery_date, is_clear (boolean), missing_reason. Set is_clear to false if customer_name, item, or quantity is missing or vague like \"same as last month\".' }, { role: 'user', content: $json['Order Message'] || '20 MS brackets 4 inch by Friday, Venkatesh Traders' } ] }) }}",
+        "options": {}
+      },
+      "id": "5d374528-d181-476d-9970-0b087058d895",
+      "name": "AI Order Extractor (Groq)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawForm = $('Order Intake Form').first().json;\nconst aiRaw = $input.first().json.choices[0].message.content;\nconst parsed = JSON.parse(aiRaw);\n\nconst itemLower = (parsed.item || '').toLowerCase();\nlet unitPrice = 500;\nif (itemLower.includes('bracket')) unitPrice = 120;\nelse if (itemLower.includes('sheet')) unitPrice = 1450;\nelse if (itemLower.includes('channel')) unitPrice = 850;\n\nconst qty = Number(parsed.quantity) || 0;\nconst totalQuote = parsed.is_clear ? qty * unitPrice : 0;\nconst orderId = 'SLF-' + Math.floor(1000 + Math.random() * 9000);\n\nreturn [{\n  json: {\n    Order_ID: orderId,\n    Timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),\n    Raw_Message: rawForm['Order Message'],\n    Customer_Name: parsed.customer_name || 'UNKNOWN',\n    Item: parsed.item || 'UNSPECIFIED',\n    Quantity: qty || 'UNSPECIFIED',\n    Delivery_Date: parsed.delivery_date || 'Not specified',\n    Unit_Price_INR: parsed.is_clear ? unitPrice : 0,\n    Total_Quote_INR: totalQuote,\n    is_clear: Boolean(parsed.is_clear),\n    Status: parsed.is_clear ? 'Confirmed' : 'NEEDS_REVIEW',\n    Notes: parsed.is_clear ? 'Auto-confirmed via AI' : (parsed.missing_reason || 'Needs Ramesh verification')\n  }\n}];"
+      },
+      "id": "7aedae7d-fa2b-4429-81a6-9764c0e3156f",
+      "name": "Calculate Quote & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.is_clear }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "cf339bab-77f8-4171-ba90-0e3c207375f3",
+      "name": "Is Order Clear?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        704,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4",
+          "mode": "list",
+          "cachedResultName": "Sri_Lakshmi_Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order_ID",
+              "displayName": "Order_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Raw_Message",
+              "displayName": "Raw_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity ",
+              "displayName": "Quantity ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Delivery_Date",
+              "displayName": "Delivery_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Unit_Price_INR",
+              "displayName": "Unit_Price_INR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total_Quote_INR",
+              "displayName": "Total_Quote_INR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7ded6711-974e-4e0a-9fd1-6c8b47e3190c",
+      "name": "Log Confirmed Order",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        944,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VsdP5LKzoi6yn3uH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Order Confirmed - Sri Lakshmi Fabricators",
+        "completionMessage": "=Thank you {{ $('Calculate Quote & Validate').first().json.Customer_Name }}!\n\nOrder ID: {{ $('Calculate Quote & Validate').first().json.Order_ID }}\nItem: {{ $('Calculate Quote & Validate').first().json.Item }}\nQuantity: {{ $('Calculate Quote & Validate').first().json.Quantity }}\nDelivery Target: {{ $('Calculate Quote & Validate').first().json.Delivery_Date }}\nEstimated Quotation: Rs {{ $('Calculate Quote & Validate').first().json.Total_Quote_INR }}\n\nYour order is logged for production.",
+        "options": {}
+      },
+      "id": "a2751373-6fdf-4869-af4d-5ab169ff8fec",
+      "name": "Send Instant Confirmation",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        0
+      ],
+      "webhookId": "3eccc56e-4dc9-4523-b307-b20cb9df5419"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4",
+          "mode": "list",
+          "cachedResultName": "Sri_Lakshmi_Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KKjRTK64mF09rAdTJ4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order_ID",
+              "displayName": "Order_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Raw_Message",
+              "displayName": "Raw_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity ",
+              "displayName": "Quantity ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery_Date",
+              "displayName": "Delivery_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unit_Price_INR",
+              "displayName": "Unit_Price_INR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total_Quote_INR",
+              "displayName": "Total_Quote_INR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2b5d18cd-4048-4398-bff6-5f5b17cf8531",
+      "name": "Flag for Ramesh Review",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        944,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VsdP5LKzoi6yn3uH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Order Received - Pending Verification",
+        "completionMessage": "=Thank you! Your request ({{ $('Calculate Quote & Validate').first().json.Order_ID }}) needs quick verification by Ramesh before quoting.\n\nReason: {{ $('Calculate Quote & Validate').first().json.Notes }}\n\nRamesh will confirm shortly.",
+        "options": {}
+      },
+      "id": "11120b7d-2b61-4539-a055-cd7bf2b7d8ea",
+      "name": "Send Review Notice",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        240
+      ],
+      "webhookId": "913f3424-8183-45cc-9cf2-bac5ccc483a5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Watch Order Status Updates": {
+      "main": [
+        [
+          {
+            "node": "If Dispatched",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Dispatched": {
+      "main": [
+        [
+          {
+            "node": "Prepare Invoice & Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Invoice & Reminder": {
+      "main": [
+        [
+          {
+            "node": "Create Invoice & Log Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Intake Form": {
+      "main": [
+        [
+          {
+            "node": "AI Order Extractor (Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Order Extractor (Groq)": {
+      "main": [
+        [
+          {
+            "node": "Calculate Quote & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Quote & Validate": {
+      "main": [
+        [
+          {
+            "node": "Is Order Clear?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Order Clear?": {
+      "main": [
+        [
+          {
+            "node": "Log Confirmed Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Flag for Ramesh Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Confirmed Order": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag for Ramesh Review": {
+      "main": [
+        [
+          {
+            "node": "Send Review Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cd6a8f38-d21f-4794-8e1b-982d0f74817f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "73df9f11c9d91159ac7f61d0510393752b8e5b1ae6118b9ac27632eaaf140652"
+  },
+  "nodeGroups": [],
+  "id": "wADNSPpkbYugYN2n",
+  "tags": []
+}
