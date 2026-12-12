@@ -1,64 +1,24 @@
-# di-sprint-ayushman
-AI-powered order-to-cash automation agent.
-# Sri Lakshmi Fabricators — Automated Order-to-Cash Pipeline
+# Sri Lakshmi Fabricators — Automated Order-to-Cash Pipeline (n8n + AI)
 
-**Track:** Automation & Agents (n8n)  
-**Author:** Ayushman Singh  
-**Live Demo Link:** `[Insert your n8n Form URL or View-Only Google Sheet URL here]`
+An end-to-end AI automation workflow built for **Sri Lakshmi Fabricators** (a 12-person sheet-metal workshop in Mysuru) to eliminate manual order re-entry, speed up quotations, and compress a **9.0-day order-to-cash cycle** down to **under 2 days**.
 
----
+## Live Links & Deliverables
+* **Live Order Intake Form (n8n Production):** https://di-sprint-ayushman.app.n8n.cloud/form/f68ab6bc-219e-4a00-a9f9-5eedcd7140d9
+* **Live Order & Invoice Tracker (Google Sheets):** https://docs.google.com/spreadsheets/d/120dA_NFTeDPxIrzkLpe5TAEK7KkJRTK64mF09rAdTJ4/edit
+* **Workflow Export JSON:** [`sri-lakshmi-order-to-cash.json`](./sri-lakshmi-order-to-cash.json)
+* **5-Minute Loom Walkthrough:** *(Add Loom link after recording)*
 
-## 1. The Client Problem
-Sri Lakshmi Fabricators is a 12-person sheet-metal workshop in Mysuru handling ~25 orders/week (~100 orders/month) from 40 regular B2B customers via phone and WhatsApp. Currently, manual handoffs create a **9.0-day order-to-cash cycle**:
-- Orders are written in a paper notebook and typed into Excel the next day (**1.5 days**).
-- Quotations and confirmations go out manually a day later (**1.0 day**).
-- Post-production invoices wait until the accountant has free time (**1.5 days**).
-- Payment follow-ups only happen after invoices become overdue (**2.0 days**).
+## How the Workflow Works (12 Nodes)
+1. **Order Intake Form (`Order Intake Form`):** Captures unstructured WhatsApp or phone order messages.
+2. **AI Order Extractor (`AI Order Extractor (Groq)`):** Uses Groq (`openai/gpt-oss-20b`) with strict JSON schema extraction to parse `customer_name`, `item`, `quantity`, `delivery_date`, and `is_clear`.
+3. **Quote & Guardrail Engine (`Calculate Quote & Validate`):** Matches items against the `Price_Master` catalog (MS brackets, SS sheets, MS angles, etc.) and flags vague or incomplete requests (`NEEDS_REVIEW`) instead of hallucinating values.
+4. **Smart Routing (`Is Order Clear?`):**
+   * **Confirmed Path:** Logs the quoted order into the `orders` tab with `Status = Confirmed`.
+   * **Review Path:** Flags ambiguous orders (e.g., *"same as last month"* or missing client names) in the `orders` tab with `Status = NEEDS_REVIEW` for Ramesh's verification.
+5. **Dispatch-to-Invoice Automation (`Watch Order Status Updates`):** Polls the `orders` sheet every minute; when a row status changes to `Dispatched`, it automatically generates an invoice ID (`INV-SLF-...`), logs it to the `Invoices` tab, and schedules a 24-hour payment reminder.
 
----
-
-## 2. What I Built
-An end-to-end **n8n automation workflow** backed by **Google Sheets** and an **LLM extraction agent**:
-1. **Order Intake (Webhook / n8n Form):** Captures incoming customer order messages (mimicking WhatsApp/phone intake).
-2. **AI Parsing & Confidence Gate:** Extracts `customer_name`, `item`, `quantity`, `delivery_date`, and `missing_fields`.
-   - **Clear Orders:** Automatically logs to the `Orders` tab in Google Sheets, calculates estimated quote total from a `Price_Master` tab, and sends an instant confirmation message.
-   - **Unclear / Ambiguous Orders (Human-in-the-Loop):** Messages missing critical info (e.g., *"Pls send same as last month order, 50 nos."* with no item name, or *"Need quote for 10 SS sheets 2mm, urgent"* with no customer name) are flagged `NEEDS_REVIEW` and routed to Ramesh instead of guessing.
-3. **Dispatch-to-Invoice Trigger:** When an order's status in Google Sheets is updated to `Dispatched`, n8n automatically generates an itemized invoice record and triggers a payment reminder sequence.
-
----
-
-## 3. Before & After Impact (Numbers & Working)
-
-### Order-to-Cash Cycle Time (Per Order)
-| Process Step | Before (Days) | After (Days) | Days Saved | How |
-| :--- | :---: | :---: | :---: | :--- |
-| Order capture & logging | 1.5 | 0.05 (~1 hr) | **1.45** | Instant AI parsing into Google Sheets |
-| Quotation & confirmation | 1.0 | 0.05 (~1 hr) | **0.95** | Automated quote lookup & reply |
-| Production *(out of scope)* | 3.0 | 3.00 | **0.00** | Unchanged workshop fabrication |
-| Invoice sent after dispatch | 1.5 | 0.10 (~2 hrs) | **1.40** | Auto-triggered on `Dispatched` status |
-| Payment received after invoice | 2.0 | 1.00 | **1.00** | Instant invoice + automated reminders |
-| **Total Order-to-Cash** | **9.0 days** | **4.20 days** | **4.80 days** | **53.3% faster cash conversion** |
-
-### Monthly Admin Hours Saved (at 100 orders/month)
-- **Before:** ~25 mins/order across notebook entry, Excel re-entry, manual WhatsApp quote, invoice typing, and payment chasing = $100 \times 25\text{ mins} = 2,500\text{ mins}$ (**41.7 hours/month**).
-- **After:** ~3 mins/order for exception review (`NEEDS_REVIEW`) and marking `Dispatched` = $100 \times 3\text{ mins} = 300\text{ mins}$ (**5.0 hours/month**).
-- **Net Savings:** **36.7 hours/month** freed up for Ramesh and the accountant.
-
----
-
-## 4. How to Use & Test
-1. Open the **Live Form / Webhook Link** above.
-2. Submit a standard order (e.g., `"Ramesh sir, 20 MS brackets 4 inch, need by Friday. Venkatesh Traders"`) and check the **Google Sheet**—it logs under `Confirmed` with an auto-generated quote.
-3. Submit an incomplete order (e.g., `"Need quote for 10 SS sheets 2mm, urgent"`)—it routes to `NEEDS_REVIEW` for Ramesh without guessing missing details.
-4. Change any confirmed order's status to `Dispatched` in the Google Sheet to trigger invoice generation and payment reminder logging.
-
----
-
-## 5. Repository Contents
-- `README.md` — Project overview, ROI math, and setup guide
-- `sri_lakshmi_n8n_workflow.json` — Exported n8n workflow (ready to import)
-- `pitch.pdf` — 3-slide client pitch deck
-
-## 6. AI Tools Used
-- **n8n AI Agent / LLM Node:** Structured entity extraction and ambiguity detection on incoming order text.
-- **Gemini:** Architecture planning, ROI calculation verification, and documentation drafting.
+## Setup Instructions
+1. Import [`sri-lakshmi-order-to-cash.json`](./sri-lakshmi-order-to-cash.json) into n8n Cloud.
+2. Replace `YOUR_GROQ_API_KEY` in the **AI Order Extractor (Groq)** HTTP Request header with your Groq API key.
+3. Connect your Google Sheets OAuth2 credential to all four Google Sheets nodes pointing to `Sri_Lakshmi_Orders` (`orders` and `Invoices` tabs).
+4. Click **Publish** to activate the production form and status watcher.
