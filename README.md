@@ -4,7 +4,7 @@ An end-to-end AI automation workflow built for **Sri Lakshmi Fabricators** (a 12
 
 ## Live Links & Deliverables
 * **Live Order Intake Form (n8n Production):** https://di-sprint-ayushman.app.n8n.cloud/form/f68ab6bc-219e-4a00-a9f9-5eedcd7140d9
-* **Live Order & Invoice Tracker (Google Sheets):** https://docs.google.com/spreadsheets/d/120dA_NFTeDPxIrzkLpe5TAEK7KkJRTK64mF09rAdTJ4/edit
+* **Live Order & Invoice Tracker (Google Sheets):** https://docs.google.com/spreadsheets/d/120dA_NFTeDPxlrzkLpe5TAEK7KkJRTK64mF09rAdTJ4/edit?usp=sharing
 * **Workflow Export JSON:** [`sri-lakshmi-order-to-cash.json`](./sri-lakshmi-order-to-cash.json)
 * **Pitch Deck PDF:** [`pitch.pdf`](./pitch.pdf)
 * **5-Minute Loom Walkthrough:** https://www.loom.com/share/82bb7820405d4b34beced264d41948f9
@@ -30,4 +30,3 @@ An end-to-end AI automation workflow built for **Sri Lakshmi Fabricators** (a 12
 2. Replace `YOUR_GROQ_API_KEY` in the **AI Order Extractor (Groq)** HTTP Request header with your Groq API key.
 3. Connect your Google Sheets OAuth2 credential to all four Google Sheets nodes pointing to `Sri_Lakshmi_Orders` (`orders` and `Invoices` tabs).
 4. Click **Publish** to activate the production form and status watcher.
-   
